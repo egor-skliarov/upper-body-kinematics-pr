@@ -1,0 +1,3 @@
+[submodule "external/MHR"]
+	path = external/MHR
+	url = https://github.com/facebookresearch/MHR.git
