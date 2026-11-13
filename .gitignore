@@ -1,0 +1,20 @@
+# Licensed model files and large data – never commit
+body_models/
+data/
+checkpoints/
+*.pkl
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.mp4
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+*.egg-info/
+
+# macOS
+.DS_Store
