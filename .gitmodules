@@ -1,3 +1,9 @@
 [submodule "external/MHR"]
 	path = external/MHR
 	url = https://github.com/facebookresearch/MHR.git
+[submodule "external/HSMR"]
+	path = external/HSMR
+	url = https://github.com/IsshikiHugh/HSMR.git
+[submodule "external/sam-3d-body"]
+	path = external/sam-3d-body
+	url = https://github.com/facebookresearch/sam-3d-body.git
