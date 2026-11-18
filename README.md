@@ -46,6 +46,12 @@ Licensed files are not included in this repository. Download them yourself:
 | MHR | https://github.com/facebookresearch/MHR (git submodule) | Apache 2.0 | `external/MHR/` — run `git submodule update --init` |
 | HSMR code | https://github.com/IsshikiHugh/HSMR (git submodule) | MIT | `external/HSMR/` |
 | SAM 3D Body code | https://github.com/facebookresearch/sam-3d-body (git submodule) | SAM License | `external/sam-3d-body/` |
+| Fit3D | https://fit3d.imar.ro/ | Non-commercial research licence (registration required) | `data/fit3d_full/` |
+
+## Dataset notes
+OpenCap's model has no wrist joints, so Fit3D is used to supplement coverage of the wrist, forearm pronation/supination and shoulder rotation.
+OpenCap's native shoulder angles (`arm_flex`, `arm_add`, `arm_rot`) do not follow the ISB joint angle convention; they need to be converted to ISB before they can be compared with the ISB angles from the other models.
+A subset of OpenCap's drop-jump trials (`DJ*`, `DJAsym*`) has a gimbal-lock artifact in the shoulder angles near full overhead extension. These trials are flagged in the `trial_has_ik_artifact` column of `results/opencap_upperbody_check.csv` and excluded from analysis.
 
 
 ## Reproducing results
