@@ -1,0 +1,14 @@
+column_name,group,max_range,best_subject,best_trial,median_range,median_robust_range,n_trials,n_trials_gt15,n_trials_gt30
+arm_add_l,shoulder,211.37,subject4,DJAsym1,20.47,16.13,160,100,54
+arm_add_r,shoulder,176.99,subject4,DJAsym1,17.57,13.79,160,90,48
+arm_flex_l,shoulder,271.73,subject11,DJAsym5,81.26,72.56,160,150,125
+arm_flex_r,shoulder,254.72,subject11,DJAsym5,82.76,69.99,160,136,105
+arm_rot_l,shoulder,292.15,subject5,DJAsym3,38.04,30.81,160,135,95
+arm_rot_r,shoulder,218.95,subject11,DJAsym5,34.3,28.65,160,132,90
+elbow_flex_l,elbow,129.18,subject7,DJ4,41.93,37.36,160,146,117
+elbow_flex_r,elbow,134.81,subject7,DJ3,39.59,34.96,160,145,98
+pro_sup_l,forearm,54.5,subject8,DJAsym2,14.26,9.16,160,78,16
+pro_sup_r,forearm,108.96,subject6,DJAsym2,14.57,8.91,160,74,11
+lumbar_bending,trunk,53.33,subject3,walkingTS2,10.37,8.37,160,44,21
+lumbar_extension,trunk,60.38,subject4,STSweakLegs1,30.68,24.94,160,100,86
+lumbar_rotation,trunk,59.27,subject11,DJAsym3,15.41,12.68,160,81,12
