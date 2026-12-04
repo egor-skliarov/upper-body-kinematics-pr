@@ -1,9 +1,12 @@
-[submodule "external/MHR"]
-	path = external/MHR
-	url = https://github.com/facebookresearch/MHR.git
 [submodule "external/HSMR"]
 	path = external/HSMR
 	url = https://github.com/IsshikiHugh/HSMR.git
-[submodule "external/sam-3d-body"]
-	path = external/sam-3d-body
+[submodule "external/Fast-SAM-3D-Body"]
+	path = external/Fast-SAM-3D-Body
 	url = https://github.com/facebookresearch/sam-3d-body.git
+[submodule "external/SKEL"]
+	path = external/SKEL
+	url = https://github.com/MarilynKeller/SKEL.git
+[submodule "external/CameraHMR"]
+	path = external/CameraHMR
+	url = https://github.com/pixelite1201/CameraHMR.git
