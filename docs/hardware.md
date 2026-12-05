@@ -13,7 +13,7 @@
 
 ## Environments → machine mapping
 - `hsmr`, `fast_sam_3d_body`, `camerahmr` conda environments all run on student6.cp.jku.at, each with `CUDA_VISIBLE_DEVICES` pinned to GPU index 1 (the RTX 3090)
-- Nothing from Task 3 runs locally on the Mac
+
 
 ## Known limits
 - Shared server: student6 is used by other students too — check `nvidia-smi` or https://dashboard.cp.jku.at before running jobs, and don't use a GPU that's already occupied
