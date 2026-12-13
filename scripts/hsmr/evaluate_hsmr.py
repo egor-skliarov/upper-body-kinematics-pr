@@ -23,9 +23,9 @@ OpenCap (ground truth = OpenSim IK from marker mocap, .mot, 100 Hz, degrees)
     angles are compared directly: elbow flexion, pro/sup, and the trunk (SKEL splits it
     into lumbar + thorax, which are summed to match OpenCap's single lumbar joint).
     Hip flexion and knee angle are included as a sanity check.
-  * The synced videos and the .mot files do not start at exactly the same instant, so
-    the time offset is found per trial by cross-correlating knee and hip angles
-    (searched within +-0.5 s) and reported.
+  * Video frame k is at t = k / fps on the .mot clock (the drop-jump IK only covers a
+    part of the video). A small residual time offset is still searched per video
+    (+-0.5 s, by matching knee and hip angles) and reported.
   * Trials with the known shoulder IK artifact (DJ*, see README) are kept here because
     the shoulder is not evaluated on OpenCap.
 """
@@ -146,14 +146,17 @@ def opencap_video(subj: str, session: str, cam: str, trial: str, pred_fn: Path) 
     q = {n: np.degrees(p["poses"][:, i]) for i, n in enumerate(names)}
     t_pred = p["frame_idx"] / fps
     mot = read_mot(mot_fn)
-    t_gt = mot["time"].to_numpy() - mot["time"].iloc[0]
+    # .mot time is on the same clock as the synced video (t = frame / fps); for the drop
+    # jumps the IK only covers part of the video (e.g. DJ1 starts at 1.25 s), so do NOT
+    # shift it to start at 0.
+    t_gt = mot["time"].to_numpy()
 
     def residual(lag):
         errs = []
         for c in SYNC_COLS:
             g = np.interp(t_pred + lag, t_gt, mot[c].to_numpy(), left=np.nan, right=np.nan)
             m = np.isfinite(g)
-            if m.sum() < 0.5 * len(g):
+            if m.sum() < 0.5 * min(len(g), (t_gt[-1] - t_gt[0]) * fps):  # most of the shorter series must overlap
                 return np.inf
             d = OPENCAP_PAIRS[c](q)[m] - g[m]
             errs.append(np.mean((d - d.mean()) ** 2))
