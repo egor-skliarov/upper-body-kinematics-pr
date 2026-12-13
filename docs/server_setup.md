@@ -44,6 +44,13 @@ Notes:
 - `detectron2`'s `setup.py` does `import torch` at build time, so it needs `--no-build-isolation`
   (pip's isolated build sandbox doesn't include the env's already-installed packages).
 - `chumpy` does a legacy `import pip` at build time — same fix, same reason.
+- `pip install "setuptools<81"` as well: detectron2's model zoo still does `import pkg_resources`,
+  which newer setuptools removed (same fix as for `camerahmr`). Without it the detector fails with
+  `ModuleNotFoundError: No module named 'pkg_resources'`.
+- Model files: `data_inputs/body_models/skel` is a symlink to `~/upper-body-kinematics-pr/body_models/skel`
+  (SKEL v1.1.1); the HSMR checkpoint (`data_inputs/released_models/HSMR-ViTH-r1d1`) and the three joint
+  regressors are downloaded as in upstream `docs/SETUP.md`. The ViTDet-H detector weights are taken
+  from CameraHMR's copy by `scripts/hsmr/run_hsmr.py`.
 - Run everything from `external/HSMR` — reconnecting resets the shell's cwd to `~`, which breaks
   the editable installs if you forget to `cd` back.
 

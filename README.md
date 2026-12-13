@@ -56,4 +56,23 @@ OpenCap's native shoulder angles (`arm_flex`, `arm_add`, `arm_rot`) do not follo
 A subset of OpenCap's drop-jump trials (`DJ*`, `DJAsym*`) has a gimbal-lock artifact in the shoulder angles near full overhead extension. These trials are flagged in the `trial_has_ik_artifact` column of `results/opencap_upperbody_check.csv` and excluded from analysis.
 
 ## Reproducing results
-_To be added._
+
+### HSMR (Part A)
+Runs on student6 in the `hsmr` env (setup: `docs/server_setup.md`). Code: `scripts/hsmr/`.
+
+```bash
+cd ~/upper-body-kinematics-pr
+conda activate hsmr
+export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1     # RTX 3090
+python scripts/hsmr/make_job_lists.py                           # outputs/hsmr/lists/*.txt
+python scripts/hsmr/run_hsmr.py --list outputs/hsmr/lists/opencap_subject2.txt --det_every 5
+python scripts/hsmr/run_hsmr.py --list outputs/hsmr/lists/fit3d_s05.txt --det_every 10
+python scripts/hsmr/evaluate_hsmr.py                            # results/hsmr/
+```
+
+- `run_hsmr.py` saves one `.npz` per video under `outputs/hsmr/{opencap,fit3d}/...` with the SKEL pose (46 DOFs) and shape, SKEL's 24 joint centres, SMPL-style joints regressed from the SKEL mesh, and the detection boxes. Single image check: `--input <image folder> --out <file>.npz --render`.
+- The person detector (ViTDet-H) is the slow part (~1 s/frame on the shared 3090), so it runs on every 5th/10th frame and the box is interpolated. The detector weights are read from `external/CameraHMR/data/pretrained-models/model_final_f05665.pkl` (same file CameraHMR uses), so nothing extra is downloaded.
+- `evaluate_hsmr.py` writes per-video CSVs and `results/hsmr/summary.md`:
+  - **Fit3D**: GT joints moved into each camera frame (`R (x - T)`), mid-hip-aligned MPJPE and PA-MPJPE on 13 joints, and ISB angles from positions (`scripts/isb_angles.py`) with and without the per-video constant offset.
+  - **OpenCap**: HSMR's native SKEL angles vs OpenSim IK from marker mocap (`OpenSimData/Mocap/IK/*.mot`). SKEL uses the same OpenSim coordinate names; the trunk is SKEL lumbar + thorax. The time offset between video and mocap is found per video by cross-correlating hip and knee angles.
+- Fit3D `joints3d_25` order: legs are **1-3 left, 4-6 right** (not Human3.6M order); hand points are 22 (left) and 24 (right). See `FIT3D_J25` in `scripts/isb_angles.py`.

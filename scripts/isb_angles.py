@@ -172,11 +172,16 @@ def wrist_flexion(elbow, wrist, hand) -> np.ndarray:
 
 
 # ----------------------------------------------------------------- dataset glue
-# Fit3D joints3d_25 indices (same as notebooks/check_fit3d_upperbody.ipynb).
+# Fit3D joints3d_25 indices. Checked on s05 (Dec 13): in the Fit3D world frame
+# (z up, subject facing +x) joints 1-3 lie on the subject's LEFT and 4-6 on the RIGHT,
+# i.e. the legs are NOT in Human3.6M order (H3.6M: 1 = right hip); shoulders 11/14 are.
+# 22/24 are the hand points in line with the forearm; 21/23 sit ~105 deg off it
+# (thumbs), so they must not be used for wrist flexion.
 FIT3D_J25 = dict(
-    pelvis=0, r_hip=1, l_hip=4, spine=7, thorax=8, neck=9, head=10,
-    l_shoulder=11, l_elbow=12, l_wrist=13, l_hand=21,
-    r_shoulder=14, r_elbow=15, r_wrist=16, r_hand=23,
+    pelvis=0, l_hip=1, l_knee=2, l_ankle=3, r_hip=4, r_knee=5, r_ankle=6,
+    spine=7, thorax=8, neck=9, head=10,
+    l_shoulder=11, l_elbow=12, l_wrist=13, l_hand=22,
+    r_shoulder=14, r_elbow=15, r_wrist=16, r_hand=24,
 )
 
 
