@@ -75,6 +75,54 @@ def test_shape_mismatch_raises():
     raise AssertionError("expected ValueError")
 
 
+# ----------------------------------------------------------------- temporal jitter
+FPS = 50.0
+T = np.arange(100) / FPS
+
+
+def test_constant_speed_has_no_jitter():
+    close(metrics.jitter(30 * T, FPS), 0)                     # 30 deg/s, no acceleration
+
+
+def test_known_acceleration():
+    close(metrics.jitter(0.5 * 40 * T ** 2, FPS), 40)        # x = a t^2 / 2 -> a = 40 deg/s^2
+
+
+def test_identical_motion_has_zero_accel_error():
+    angle = 60 * np.sin(2 * np.pi * T)
+    close(metrics.accel_error(angle, angle, FPS), 0)
+    close(metrics.accel_error(angle + 15, angle, FPS), 0)    # a constant offset is not jitter
+
+
+def test_single_frame_spike_is_measured():
+    gt = 60 * np.sin(2 * np.pi * T)
+    pred = gt.copy()
+    pred[50] += 2.0                                           # one frame 2 deg off
+    # the spike enters 3 accelerations: +-2, -+4, +-2 deg/frame^2, over 98 triplets
+    close(metrics.accel_error(pred, gt, FPS), (2 + 4 + 2) * FPS ** 2 / 98, tol=1e-6)
+
+
+def test_joints_in_mm():
+    gt = np.zeros((10, 2, 3))
+    pred = gt.copy()
+    pred[5, 1, 0] = 0.001                                     # one joint 1 mm off in one frame
+    a = metrics.accel_error(pred, gt, fps=1.0)                # fps 1 -> mm per frame^2
+    close(a, (1 + 2 + 1) / (8 * 2), tol=1e-9)                 # 8 triplets x 2 joints
+
+
+def test_strided_frames_use_real_time_step():
+    t5 = T[::5]
+    x = 0.5 * 40 * t5 ** 2
+    close(metrics.jitter(x, FPS, frame_idx=np.arange(0, 100, 5)), 40)
+
+
+def test_uneven_gaps_are_skipped():
+    idx = np.array([0, 1, 2, 4, 5, 6])                        # gap between 2 and 4
+    x = 0.5 * 40 * (idx / FPS) ** 2
+    assert len(metrics.acceleration(x, FPS, idx)) == 2        # only (0,1,2) and (4,5,6)
+    close(metrics.jitter(x, FPS, idx), 40)
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:

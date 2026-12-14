@@ -6,6 +6,9 @@ errors in MILLIMETRES, the unit used in HSMR, Fast SAM 3D Body and OpenCapBench.
     mpjpe             Mean Per-Joint Position Error after lining up the pelvis (root)
     pa_mpjpe          the same after Procrustes alignment (best shift + rotation + scale)
     per_joint_error   the error of every joint separately, for finding which joints fail
+    acceleration      second derivative over time of angles or joints (used by the two below)
+    jitter            how much a signal shakes: mean size of its acceleration
+    accel_error       jitter compared with the reference: mean |a_pred - a_ref|
 
 Why two versions:
     Each model predicts the body in its own camera/world frame, so raw positions
@@ -78,3 +81,62 @@ def mpjpe(pred: np.ndarray, gt: np.ndarray, root: int | list[int] = 0) -> float:
 def pa_mpjpe(pred: np.ndarray, gt: np.ndarray) -> float:
     """Procrustes-Aligned MPJPE in mm: error left after the best shift, rotation and scale."""
     return float(per_joint_error(pred, gt, procrustes=True).mean())
+
+
+# ----------------------------------------------------------------- temporal jitter
+# A single-image model treats every frame on its own, so its output can shake from
+# frame to frame even when the real movement is smooth. Shaking shows up as large
+# ACCELERATION (second derivative over time). Real movement has some acceleration too,
+# so the fair number is the acceleration ERROR: how far the predicted acceleration is
+# from the reference's, frame by frame (the "Accel" metric of video pose papers).
+#
+# Units: angles in degrees -> deg/s^2; joints in METRES -> mm/s^2 (same mm as MPJPE).
+# Frames do not have to be consecutive (e.g. every 5th frame was evaluated): only
+# triplets of evenly spaced frames are used, with the real time step. Compare models
+# only on the same frames, because a larger step smooths the acceleration.
+
+
+def _times(n: int, fps: float, frame_idx) -> np.ndarray:
+    idx = np.arange(n) if frame_idx is None else np.asarray(frame_idx, float)
+    if len(idx) != n:
+        raise ValueError(f"frame_idx has {len(idx)} entries for {n} frames")
+    return idx / float(fps)
+
+
+def acceleration(x: np.ndarray, fps: float, frame_idx=None) -> np.ndarray:
+    """Second derivative over time along axis 0, for evenly spaced frame triplets.
+
+    x: (frames,) angles, or (frames, joints, 3) positions. Returns the acceleration at
+    every middle frame of an evenly spaced triplet (shape (k,) or (k, joints, 3)).
+    NaN frames give NaN accelerations, which the metrics below ignore.
+    """
+    x = np.asarray(x, float)
+    t = _times(len(x), fps, frame_idx)
+    if len(x) < 3:
+        return x[:0]
+    dt1, dt2 = np.diff(t)[:-1], np.diff(t)[1:]
+    even = np.isclose(dt1, dt2) & (dt1 > 0)
+    dt = dt1[even].reshape((-1,) + (1,) * (x.ndim - 1))
+    i = np.flatnonzero(even)
+    return (x[i + 2] - 2 * x[i + 1] + x[i]) / dt ** 2
+
+
+def _size(a: np.ndarray) -> np.ndarray:
+    """Magnitude per sample: |a| for angles, vector length (in mm) for 3D joints."""
+    return np.abs(a) if a.ndim == 1 else 1000.0 * np.linalg.norm(a, axis=-1)
+
+
+def jitter(x: np.ndarray, fps: float, frame_idx=None) -> float:
+    """Mean size of the acceleration (deg/s^2 for angles, mm/s^2 for joints in metres)."""
+    return float(np.nanmean(_size(acceleration(x, fps, frame_idx))))
+
+
+def accel_error(pred: np.ndarray, gt: np.ndarray, fps: float, frame_idx=None) -> float:
+    """Mean |acceleration(pred) - acceleration(gt)|: 0 if the prediction moves like the reference.
+
+    For angles, pass unwrapped degrees (no jumps between +180 and -180).
+    """
+    pred, gt = np.asarray(pred, float), np.asarray(gt, float)
+    if pred.shape != gt.shape:
+        raise ValueError(f"shapes differ: {pred.shape} vs {gt.shape}")
+    return float(np.nanmean(_size(acceleration(pred, fps, frame_idx) - acceleration(gt, fps, frame_idx))))
