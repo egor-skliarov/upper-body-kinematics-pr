@@ -1,17 +1,20 @@
 """Write the input/output lists that run_hsmr.py --list works through.
 
     python scripts/hsmr/make_job_lists.py            # from the repo root on student6
+    python scripts/hsmr/make_job_lists.py sam3d      # same lists for another model's outputs
 
-Creates outputs/hsmr/lists/{opencap_subject2,fit3d_s05}.txt with lines
-'<video>\t<output .npz>'. Output layout:
-    outputs/hsmr/opencap/<subject>/<Session>/<Cam>/<trial>.npz   (only *_syncdWithMocap.avi)
-    outputs/hsmr/fit3d/<subject>/<camera id>/<action>.npz
+Creates outputs/<model>/lists/{opencap_subject2,fit3d_s05}.txt with lines
+'<video>\t<output .npz>' (model = hsmr by default; also sam3d, camerahmr). Output layout:
+    outputs/<model>/opencap/<subject>/<Session>/<Cam>/<trial>.npz   (only *_syncdWithMocap.avi)
+    outputs/<model>/fit3d/<subject>/<camera id>/<action>.npz
 Fit3D lines are ordered camera by camera so the first camera finishes first.
 """
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-DATA, OUT = REPO / "data", REPO / "outputs" / "hsmr"
+DATA = REPO / "data"
+OUT = REPO / "outputs" / (sys.argv[1] if len(sys.argv) > 1 else "hsmr")
 
 
 def rel(p: Path) -> str:

@@ -1,0 +1,29 @@
+{
+  "model": "hsmr",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.14.1+cu130",
+  "date": "2026-12-15 12:39",
+  "gpu_state_after": "0, NVIDIA GeForce GTX 1080 Ti, 97 %, 8343 MiB\n1, NVIDIA GeForce RTX 3090, 9 %, 7046 MiB\n2, NVIDIA GeForce GTX 1080 Ti, 0 %, 3 MiB",
+  "stages": {
+    "detector (ViTDet-H, 512 px)": {
+      "ms_per_frame": 777.9347694995522,
+      "batch": 16
+    },
+    "HSMR forward (SKEL out), batch 1": {
+      "ms_per_frame": 308.49060497712344,
+      "batch": 1
+    },
+    "HSMR forward (SKEL out), batch 16": {
+      "ms_per_frame": 33.76567109262396,
+      "batch": 16
+    },
+    "HSMR forward (SKEL out), batch 64": {
+      "ms_per_frame": 24.23130846091226,
+      "batch": 64
+    }
+  },
+  "notes": [
+    "HSMR predicts SKEL directly: no conversion step.",
+    "run_hsmr.py runs the detector on every 10th (Fit3D) / 5th (OpenCap) frame only."
+  ]
+}

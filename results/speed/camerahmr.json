@@ -1,0 +1,32 @@
+{
+  "model": "camerahmr",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.0.0+cu118",
+  "date": "2026-12-15 12:43",
+  "gpu_state_after": "0, NVIDIA GeForce GTX 1080 Ti, 79 %, 8343 MiB\n1, NVIDIA GeForce RTX 3090, 100 %, 4628 MiB\n2, NVIDIA GeForce GTX 1080 Ti, 0 %, 3 MiB",
+  "stages": {
+    "detector (ViTDet-H, full image)": {
+      "ms_per_frame": 831.7880330141634,
+      "batch": 1
+    },
+    "HumanFoV focal length (CPU, upstream)": {
+      "ms_per_frame": 434.9570889608003,
+      "batch": 1
+    },
+    "CameraHMR forward (SMPL out), batch 1": {
+      "ms_per_frame": 34.96199447545223,
+      "batch": 1
+    },
+    "CameraHMR forward (SMPL out), batch 16": {
+      "ms_per_frame": 25.185108750520158,
+      "batch": 16
+    },
+    "CameraHMR forward (SMPL out), batch 64": {
+      "ms_per_frame": 24.47209557021779,
+      "batch": 64
+    }
+  },
+  "notes": [
+    "Output is SMPL; SKEL needs the SMPL -> SKEL alignment (see sam3d.json / smpl_to_skel logs)."
+  ]
+}

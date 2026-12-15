@@ -76,3 +76,22 @@ python scripts/hsmr/evaluate_hsmr.py                            # results/hsmr/
   - **Fit3D**: GT joints moved into each camera frame (`R (x - T)`), mid-hip-aligned MPJPE and PA-MPJPE on 13 joints, and ISB angles from positions (`scripts/isb_angles.py`) with and without the per-video constant offset.
   - **OpenCap**: HSMR's native SKEL angles vs OpenSim IK from marker mocap (`OpenSimData/Mocap/IK/*.mot`). SKEL uses the same OpenSim coordinate names; the trunk is SKEL lumbar + thorax. The time offset between video and mocap is found per video by cross-correlating hip and knee angles.
 - Fit3D `joints3d_25` order: legs are **1-3 left, 4-6 right** (not Human3.6M order); hand points are 22 (left) and 24 (right). See `FIT3D_J25` in `scripts/isb_angles.py`.
+
+### Fast SAM 3D Body and CameraHMR (Part A)
+Run on student6 after the HSMR run (CameraHMR reuses HSMR's person boxes). Code: `scripts/sam3d/`, `scripts/camerahmr/`.
+
+```bash
+cd ~/upper-body-kinematics-pr
+git clone https://github.com/facebookresearch/MHR.git external/MHR          # official MHR <-> SMPL tool
+~/.conda/envs/camerahmr/bin/python scripts/sam3d/make_smpl_nochumpy.py     # SMPL without chumpy (once)
+nohup setsid bash scripts/sam3d/run_all.sh > outputs/sam3d/logs/run_all.log 2>&1 &
+nohup setsid bash scripts/camerahmr/run_all.sh > outputs/camerahmr/logs/run_all.log 2>&1 &
+nohup setsid bash scripts/run_speed_benchmarks.sh > results/speed/benchmarks.log 2>&1 &   # waits for the batches
+~/.conda/envs/hsmr/bin/python scripts/evaluate_models.py                   # results/model_comparison/
+```
+
+- **Fast SAM 3D Body** (`run_sam3d.py`, env `fast_sam_3d_body`): YOLO11m-pose detector and SAM 3D Body with body and hand decoders on every frame, upstream `run_demo.sh` settings without TensorRT / `torch.compile`, no FOV estimator (default focal length = image diagonal). The MHR mesh is converted to SMPL with Meta's official tool (`external/MHR/tools/mhr_smpl_conversion`, PyTorch fit with `fast_fitting`), see `mhr_to_smpl.py`.
+- **CameraHMR** (`run_camerahmr.py`, env `camerahmr`): upstream crops and full-image camera, HumanFoV focal length once per video, boxes from the HSMR run (same ViTDet-H weights).
+- **SMPL -> SKEL** (`sam3d/smpl_to_skel.py`, for both models): the official SKEL alignment (`external/SKEL/skel/alignment`, default config) to the SKEL male model, like HSMR. Frames of several videos are fitted together in batches of 3000; the alignment is an LBFGS optimisation whose cost hardly depends on the batch size.
+- Frames: OpenCap subject2 every frame, Fit3D s05 every 5th frame (SAM 3D Body takes ~0.4 s per frame on the shared 3090). `evaluate_models.py` scores all three models on the same frames of each video.
+- Speed: `scripts/{hsmr,sam3d,camerahmr}/benchmark_fps.py` time each stage on the same 64 frames; `scripts/write_speed_table.py` writes `results/inference_speed.md`.

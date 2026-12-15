@@ -1,0 +1,33 @@
+{
+  "model": "sam3d",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.15.0+cu132",
+  "date": "2026-12-15 12:56",
+  "gpu_state_after": "0, NVIDIA GeForce GTX 1080 Ti, 79 %, 8343 MiB\n1, NVIDIA GeForce RTX 3090, 10 %, 6214 MiB\n2, NVIDIA GeForce GTX 1080 Ti, 0 %, 3 MiB",
+  "stages": {
+    "detector + SAM 3D Body (full), per image": {
+      "ms_per_frame": 515.0211295112967,
+      "batch": 1
+    },
+    "SAM 3D Body (full) with given box, per image": {
+      "ms_per_frame": 486.79167550290003,
+      "batch": 1
+    },
+    "MHR -> SMPL (official tool, fast fitting), batch 1": {
+      "ms_per_frame": 4962.885754997842,
+      "batch": 1
+    },
+    "MHR -> SMPL (official tool, fast fitting), batch 256": {
+      "ms_per_frame": 46.704991816341135,
+      "batch": 256
+    },
+    "SMPL -> SKEL (official SKEL alignment), batch 3000": {
+      "ms_per_frame": 204.7622740510075,
+      "batch": 3000
+    }
+  },
+  "notes": [
+    "No TensorRT / torch.compile (upstream run_demo.sh uses them; on the 3090 compile gave no gain).",
+    "The SMPL -> SKEL row also applies to CameraHMR."
+  ]
+}

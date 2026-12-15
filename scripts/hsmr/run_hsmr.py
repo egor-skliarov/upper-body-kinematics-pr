@@ -90,7 +90,9 @@ def build_detector(ckpt: Path, batch_size: int, max_img_size: int, device: str):
 
 
 def load_frames(path: Path, max_frames: int | None, stride: int):
-    """Frames as a list of HxWx3 uint8 RGB arrays, capped at 1080 px height like the demo."""
+    """Frames as a list of HxWx3 uint8 RGB arrays. Frames taller than 1080 px go through
+    flex_resize_img(f, (1080, -1)) like the demo, which sets the WIDTH to 1080 px (OpenCap
+    720x1280 becomes 1080x1920), so bbx_cs of such videos are in that upscaled frame."""
     if path.is_dir():
         fns = sorted(p for p in path.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
         frames = [load_img(fn)[0] for fn in fns]
